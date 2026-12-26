@@ -11,7 +11,8 @@ Qwen Code **0.25.1 or later**. Earlier releases treat every `${name}` in a
 SubAgent's prompt as a value to fill and refuse to launch the agent when they
 have none ("Missing context values for the following keys: …"). Several agents
 show `${name}` in their code examples, so on those releases they can't be
-launched. From 0.25.1, Qwen leaves any `${name}` it doesn't fill as written.
+launched. From 0.25.1, Qwen leaves any `${name}` it doesn't fill as written
+([upstream issue #1081](https://github.com/msitarzewski/agency-agents/issues/1081)).
 
 Qwen does fill three names: `${task_prompt}`, `${hook_context}` and
 `${external_inputs_override}`. `scripts/lint-agents.sh` rejects them in agent

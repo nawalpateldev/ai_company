@@ -625,7 +625,7 @@ division_emoji() {
   if ! supports_unicode; then printf '*'; return; fi
   case "$1" in
     academic) printf '📚';; design) printf '🎨';; engineering) printf '💻';;
-    finance) printf '💵';; game-development) printf '🎮';; gis) printf '🌍';; marketing) printf '📢';;
+    finance) printf '💵';; game-development) printf '🎮';; marketing) printf '📢';;
     paid-media) printf '💰';; product) printf '📊';; project-management) printf '🎬';;
     research) printf '🔍';; sales) printf '💼';; security) printf '🔒';; spatial-computing) printf '🥽';;
     specialized) printf '🎯';; support) printf '🛟';; testing) printf '🧪';; *) printf '•';;
@@ -888,6 +888,14 @@ install_claude_code() {
   ok "Claude Code: $count agents -> $dest"
 }
 
+is_china_focused_agent() {
+  case "$1" in
+    *cross-border-ecommerce*|*healthcare-marketing-compliance*)
+      return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
 install_copilot() {
   local dest_github; dest_github="$(resolve_dest copilot "${HOME}/.github/agents")"
   local dest_copilot=""
@@ -896,7 +904,7 @@ install_copilot() {
   if [[ -z "$OVERRIDE_PATH" && -z "${COPILOT_AGENT_DIR:-}" ]]; then
     dest_copilot="${HOME}/.copilot/agents"
   fi
-  local count=0 dir f slug
+  local count=0 dir f slug china_name china_header_printed=false
   mkdir -p "$dest_github"
   [[ -n "$dest_copilot" ]] && mkdir -p "$dest_copilot"
   for dir in "${AGENT_DIRS[@]}"; do
@@ -904,6 +912,14 @@ install_copilot() {
     while IFS= read -r -d '' f; do
       is_agent_file "$f" || continue
       slug="$(agent_slug "$f")"; slug_allowed "$slug" || continue
+      if is_china_focused_agent "$slug"; then
+        if ! $china_header_printed; then
+          printf "  China-focused agents in this run:\n"
+          china_header_printed=true
+        fi
+        china_name="$(get_field name "$f")"
+        printf "    - %s\n" "$china_name"
+      fi
       install_file "$f" "$dest_github/"
       [[ -n "$dest_copilot" ]] && install_file "$f" "$dest_copilot/"
       incr count

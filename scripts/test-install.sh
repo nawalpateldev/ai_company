@@ -192,6 +192,11 @@ run_install "$home" --tool copilot --agent "$FIRST_ENG_SLUG"
 assert_eq 1 "$(count_md "$home/.github/agents")" "Copilot defaults to the GitHub agents directory"
 assert_eq 1 "$(count_md "$home/.copilot/agents")" "Copilot also installs into the Copilot agents directory by default"
 
+case "$RUN_OUT" in
+  *"China E-Commerce Operator"*) fail "Copilot list excludes unselected China-focused agents" ;;
+  *) pass "Copilot list excludes unselected China-focused agents" ;;
+esac
+
 # Env var override, and --path winning over it. COPILOT_AGENT_DIR is used here
 # because it unambiguously names the agents directory itself.
 home="$(sandbox env-override)"

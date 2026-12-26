@@ -21,7 +21,6 @@ AGENT_DIRS=(
   engineering
   finance
   game-development
-  gis
   healthcare
   marketing
   paid-media
